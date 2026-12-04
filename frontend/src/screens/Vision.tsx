@@ -1,10 +1,9 @@
+import { useState } from 'react';
 import { Camera, Eye, LockKeyhole, Mic, Monitor, Volume2 } from 'lucide-react';
 import {
   Badge,
   Button,
-  DemoNotice,
   EmptyState,
-  Notice,
   Panel,
   word,
   type Language,
@@ -12,107 +11,34 @@ import {
 import './workspaces.css';
 
 export function Vision({ demo, lang }: { demo: boolean; lang: Language }) {
+  const [mode, setMode] = useState<'visual' | 'voice'>('visual');
   return (
-    <div className="screen-stack">
-      {demo ? (
-        <DemoNotice lang={lang} />
-      ) : (
-        <Notice>
-          {word(
-            lang,
-            'Multimodal capture is unavailable. This screen does not request camera, microphone or screen permissions.',
-            'マルチモーダル入力は利用できません。この画面はカメラ・マイク・画面共有の権限を要求しません。',
-          )}
-        </Notice>
-      )}
-      <div className="ws-privacy-banner">
-        <span className="ws-record-icon">
-          <LockKeyhole size={21} />
-        </span>
-        <div>
-          <div className="eyebrow">PRIVACY INDICATOR</div>
-          <h2>{word(lang, 'No capture', 'キャプチャなし')}</h2>
-          <p className="muted">
-            {word(
-              lang,
-              'Camera, microphone and screen sources are disconnected.',
-              'カメラ・マイク・画面ソースは未接続です。',
-            )}
-          </p>
-        </div>
-        <Badge tone="green">{word(lang, 'Inactive', '非アクティブ')}</Badge>
+    <div className="quiet-workspace quiet-media">
+      <p className="quiet-demo"><LockKeyhole size={15} /> <span>{word(lang, 'No capture', 'キャプチャなし')}</span> · {word(lang, 'Devices disconnected', 'デバイス未接続')}</p>
+      <div className="quiet-media-tabs" aria-label={word(lang, 'Input type', '入力の種類')}>
+        <button aria-pressed={mode === 'visual'} onClick={() => setMode('visual')}><Eye size={21} />{word(lang, 'Visual', '画像・画面')}</button>
+        <button aria-pressed={mode === 'voice'} onClick={() => setMode('voice')}><Mic size={21} />{word(lang, 'Voice', '音声')}</button>
       </div>
-      <div className="three-columns ws-source-grid">
-        <Panel
-          title={word(lang, 'Voice input', '音声入力')}
-          eyebrow="SPEECH TO TEXT"
-          action={<Mic size={18} />}
-        >
-          <div className="ws-device-symbol">
-            <Mic size={30} />
+      <section className="quiet-media-stage">
+        {mode === 'visual' ? <>
+          <Eye size={44} strokeWidth={1.2} />
+          <h2>{word(lang, 'Visual input', '画像・画面')}</h2>
+          <p>{word(lang, 'Not connected', '未接続')}</p>
+          <div className="quiet-media-actions">
+            <Button disabled><Camera size={16} />{word(lang, 'Camera', 'カメラ')}</Button>
+            <Button disabled><Monitor size={16} />{word(lang, 'Screen', '画面')}</Button>
           </div>
-          <Badge>{word(lang, 'Unavailable', '利用不可')}</Badge>
-          <p className="muted ws-intro">
-            {word(
-              lang,
-              'A local speech adapter and explicit consent are required.',
-              'ローカル音声Adapterと明示的な同意が必要です。',
-            )}
-          </p>
-          <Button disabled>
-            <Mic size={15} />
-            {word(lang, 'Start microphone', 'マイクを開始')}
-          </Button>
-        </Panel>
-        <Panel
-          title={word(lang, 'Voice output', '音声出力')}
-          eyebrow="TEXT TO SPEECH"
-          action={<Volume2 size={18} />}
-        >
-          <div className="ws-device-symbol">
-            <Volume2 size={30} />
+        </> : <>
+          <Mic size={44} strokeWidth={1.2} />
+          <h2>{word(lang, 'Voice input & output', '音声入出力')}</h2>
+          <p>{word(lang, 'Not connected', '未接続')}</p>
+          <div className="quiet-media-actions">
+            <Button disabled><Mic size={16} />{word(lang, 'Start microphone', 'マイクを開始')}</Button>
+            <Button disabled><Volume2 size={16} />{word(lang, 'Test voice', '音声をテスト')}</Button>
           </div>
-          <Badge>{word(lang, 'Unavailable', '利用不可')}</Badge>
-          <p className="muted ws-intro">
-            {word(
-              lang,
-              'Speech playback and interruption are not connected.',
-              '音声再生と割り込み機能は未接続です。',
-            )}
-          </p>
-          <Button disabled>
-            <Volume2 size={15} />
-            {word(lang, 'Test voice', '音声をテスト')}
-          </Button>
-        </Panel>
-        <Panel
-          title={word(lang, 'Visual sources', '映像ソース')}
-          eyebrow="VISION"
-          action={<Eye size={18} />}
-        >
-          <div className="ws-device-symbol">
-            <Monitor size={30} />
-          </div>
-          <Badge>{word(lang, 'Unavailable', '利用不可')}</Badge>
-          <p className="muted ws-intro">
-            {word(
-              lang,
-              'No background observation or device access.',
-              'バックグラウンドの観測・デバイス接続は行いません。',
-            )}
-          </p>
-          <div className="ws-device-actions">
-            <Button disabled>
-              <Camera size={15} />
-              {word(lang, 'Camera', 'カメラ')}
-            </Button>
-            <Button disabled>
-              <Monitor size={15} />
-              {word(lang, 'Screen', '画面')}
-            </Button>
-          </div>
-        </Panel>
-      </div>
+        </>}
+      </section>
+      <details className="quiet-disclosure"><summary>{word(lang, 'Observation history', '観測履歴')}</summary>
       <Panel
         title={word(lang, 'Observation history', '観測履歴')}
         eyebrow={demo ? 'DEMO OBSERVATIONS' : 'OBSERVATIONS'}
@@ -177,6 +103,7 @@ export function Vision({ demo, lang }: { demo: boolean; lang: Language }) {
           </EmptyState>
         )}
       </Panel>
+      </details>
     </div>
   );
 }

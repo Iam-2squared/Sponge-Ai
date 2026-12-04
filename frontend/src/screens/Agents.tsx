@@ -14,7 +14,6 @@ import {
 import {
   Badge,
   Button,
-  DemoNotice,
   EmptyState,
   Modal,
   Notice,
@@ -132,8 +131,8 @@ export function Agents({ demo, lang }: { demo: boolean; lang: Language }) {
     );
 
   return (
-    <div className="screen-stack">
-      <DemoNotice lang={lang} />
+    <div className="quiet-workspace quiet-plans">
+      <p className="quiet-demo">{word(lang, 'Demo · samples only', 'Demo · サンプルのみ')}</p>
       {notice && <Notice>{notice}</Notice>}
       <div className="ws-agent-layout">
         <Panel
@@ -161,14 +160,10 @@ export function Agents({ demo, lang }: { demo: boolean; lang: Language }) {
                     <span className="ws-state-dot" />
                     {stateLabel(item.state)}
                   </span>
-                  <span className="mono muted">{item.id}</span>
                 </span>
                 <ChevronRight size={15} />
               </button>
             ))}
-          </div>
-          <div className="ws-panel-foot">
-            {word(lang, 'Sample plans · No active agent', 'サンプル計画 · 実際のAgent稼働なし')}
           </div>
         </Panel>
         <Panel
@@ -187,7 +182,7 @@ export function Agents({ demo, lang }: { demo: boolean; lang: Language }) {
           <div className="ws-plan-detail">
             <p className="muted">{task.description[ix]}</p>
             <div className="ws-plan-toolbar">
-              <span className="mono muted">{task.id} / revision 1</span>
+              
               <div className="ws-button-row">
                 <Button
                   disabled={task.state !== 'failed'}
@@ -212,21 +207,16 @@ export function Agents({ demo, lang }: { demo: boolean; lang: Language }) {
               </div>
             </div>
             <div
-              className="ws-dag"
+              className="quiet-plan-flow"
               aria-label={word(lang, 'Sample plan dependency graph', 'サンプル計画の依存グラフ')}
             >
-              <div className="ws-dag-label">
-                <GitBranch size={14} />
-                {word(lang, 'PLAN DAG', '計画DAG')}
-                <span>{word(lang, 'Select a step to inspect', 'Stepを選択して詳細を確認')}</span>
-              </div>
-              <ol className="ws-dag-nodes">
+              <ol className="quiet-plan-steps">
                 {steps.map((step, index) => {
                   const state = stepState(index);
                   return (
                     <li key={step[0]}>
                       <button
-                        className={`ws-dag-node ws-dag-${state} ${index === selectedStep ? 'is-focused' : ''}`}
+                        className={`quiet-plan-step ws-dag-${state} ${index === selectedStep ? 'is-focused' : ''}`}
                         aria-pressed={index === selectedStep}
                         onClick={() => setSelectedStep(index)}
                       >
@@ -298,6 +288,7 @@ export function Agents({ demo, lang }: { demo: boolean; lang: Language }) {
           </div>
         </Panel>
       </div>
+      <details className="quiet-disclosure"><summary>{word(lang, 'Execution log & recovery', '実行ログ・復旧情報')}</summary>
       <div className="two-columns">
         <Panel
           title={word(lang, 'Execution log', '実行ログ')}
@@ -391,6 +382,7 @@ export function Agents({ demo, lang }: { demo: boolean; lang: Language }) {
           </dl>
         </Panel>
       </div>
+      </details>
       {action && (
         <Modal
           title={

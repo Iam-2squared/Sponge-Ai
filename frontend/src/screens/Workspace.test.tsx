@@ -93,10 +93,13 @@ describe('unavailable capabilities', () => {
     vi.stubGlobal('fetch', fetch);
     render(<Vision demo={demo} lang="en" />);
     expect(screen.getByText('No capture')).toBeInTheDocument();
-    for (const name of ['Start microphone', 'Test voice', 'Camera', 'Screen']) {
-      const control = screen.getByRole('button', { name });
-      expect(control).toBeDisabled();
-      fireEvent.click(control);
+    for (const [tab, controls] of [['Visual', ['Camera', 'Screen']], ['Voice', ['Start microphone', 'Test voice']]] as const) {
+      fireEvent.click(screen.getByRole('button', { name: tab }));
+      for (const name of controls) {
+        const control = screen.getByRole('button', { name });
+        expect(control).toBeDisabled();
+        fireEvent.click(control);
+      }
     }
     expect(fetch).not.toHaveBeenCalled();
     if (!demo) expect(screen.queryByText('Screen summary example')).not.toBeInTheDocument();
@@ -146,5 +149,26 @@ describe('execution previews', () => {
     });
     expect(screen.getByRole('button', { name: /コミュニケーションの好み/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'サンプル編集を確認' })).toBeInTheDocument();
+  });
+});
+
+describe('quiet workspaces', () => {
+  it('shows a linear plan with logs collapsed', () => {
+    const { container } = render(<Agents demo lang="en" />);
+    expect(container.querySelectorAll('.quiet-plan-steps li')).toHaveLength(5);
+    expect(container.querySelector('.ws-dag')).toBeNull();
+    expect(container.querySelector('details')).not.toHaveAttribute('open');
+  });
+  it('keeps memory provenance collapsed', () => {
+    const { container } = render(<Memory demo lang="en" />);
+    expect(container.querySelector('details')).not.toHaveAttribute('open');
+  });
+  it('hides a selected tool detail when the filter excludes it', () => {
+    render(<Tools demo lang="en" />);
+    expect(screen.queryByRole('button', { name: 'Preview approval' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /File search/ }));
+    expect(screen.getByRole('button', { name: 'Preview approval' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'WRITE' }));
+    expect(screen.queryByRole('button', { name: 'Preview approval' })).not.toBeInTheDocument();
   });
 });

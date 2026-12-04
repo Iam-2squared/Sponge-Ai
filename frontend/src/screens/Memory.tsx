@@ -12,7 +12,6 @@ import {
 import {
   Badge,
   Button,
-  DemoNotice,
   EmptyState,
   Modal,
   Notice,
@@ -182,8 +181,8 @@ export function Memory({ demo, lang }: { demo: boolean; lang: Language }) {
   }
 
   return (
-    <div className="screen-stack">
-      <DemoNotice lang={lang} />
+    <div className="quiet-workspace quiet-memory">
+      <p className="quiet-demo">{word(lang, 'Demo · samples only', 'Demo · サンプルのみ')}</p>
       {notice && <Notice>{notice}</Notice>}
       <div className="ws-memory-layout">
         <Panel
@@ -235,12 +234,9 @@ export function Memory({ demo, lang }: { demo: boolean; lang: Language }) {
                   </span>
                   <span className="ws-record-main">
                     <strong>{record.title[ix]}</strong>
-                    <span>{record.content[ix]}</span>
                     <span className="ws-record-meta">
                       <span className="ws-namespace-dot" />
                       {nsLabel(record.namespace)}
-                      <span>·</span>
-                      <span>v{record.revision}</span>
                     </span>
                   </span>
                 </button>
@@ -255,16 +251,6 @@ export function Memory({ demo, lang }: { demo: boolean; lang: Language }) {
               </EmptyState>
             )}
           </div>
-          <div className="ws-panel-foot">
-            <span>
-              {word(
-                lang,
-                `${filtered.length} sample records shown`,
-                `${filtered.length}件のサンプルを表示`,
-              )}
-            </span>
-            <span>{word(lang, 'Session only', '画面内のみ')}</span>
-          </div>
         </Panel>
         <Panel
           title={word(lang, 'Memory detail', '記憶の詳細')}
@@ -275,10 +261,10 @@ export function Memory({ demo, lang }: { demo: boolean; lang: Language }) {
             <div className="ws-detail">
               <div className="ws-detail-top">
                 <span className="ws-namespace-label">{nsLabel(selected.namespace)}</span>
-                <span className="mono muted">{selected.id}</span>
               </div>
               <h3 className="ws-detail-title">{selected.title[ix]}</h3>
               <p className="ws-memory-content">{selected.content[ix]}</p>
+              <details className="quiet-disclosure"><summary>{word(lang, 'Provenance & history', '出典・変更履歴')}</summary>
               <div className="ws-tag-row">
                 {selected.tags.map((tag) => (
                   <span className="ws-tag" key={tag}>
@@ -327,6 +313,7 @@ export function Memory({ demo, lang }: { demo: boolean; lang: Language }) {
                   ))}
                 </ol>
               </div>
+              </details>
               <div className="ws-detail-actions">
                 <Button
                   onClick={() => {

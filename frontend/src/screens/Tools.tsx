@@ -11,7 +11,6 @@ import {
 import {
   Badge,
   Button,
-  DemoNotice,
   EmptyState,
   Modal,
   Notice,
@@ -80,10 +79,9 @@ const examples: Tool[] = [
 export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
   const [query, setQuery] = useState('');
   const [access, setAccess] = useState<'ALL' | 'READ' | 'WRITE'>('ALL');
-  const [selected, setSelected] = useState(examples[0].id);
+  const [selected, setSelected] = useState('');
   const [preview, setPreview] = useState(false);
   const [decision, setDecision] = useState<string | null>(null);
-  const current = examples.find((tool) => tool.id === selected) ?? examples[0];
   const filtered = examples.filter(
     (tool) =>
       (access === 'ALL' || tool.access === access) &&
@@ -91,6 +89,7 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  const current = filtered.find((tool) => tool.id === selected);
   if (!demo)
     return (
       <div className="screen-stack">
@@ -119,10 +118,10 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
       </div>
     );
   return (
-    <div className="screen-stack">
-      <DemoNotice lang={lang} />
+    <div className="quiet-workspace quiet-tools">
+      <p className="quiet-demo">{word(lang, 'Demo · samples only', 'Demo · サンプルのみ')}</p>
       {decision && <Notice>{decision}</Notice>}
-      <div className="two-columns ws-tool-grid">
+      <div className="quiet-tool-stack">
         <Panel
           title={word(lang, 'Tool registry', 'Tool Registry')}
           eyebrow="DEMO REGISTRY"
@@ -160,7 +159,7 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
                 <button
                   key={tool.id}
                   className={`list-row ws-record ${selected === tool.id ? 'selected' : ''}`}
-                  onClick={() => setSelected(tool.id)}
+                  onClick={() => { setSelected(selected === tool.id ? '' : tool.id); setPreview(false); }}
                   aria-pressed={selected === tool.id}
                 >
                   <span className="ws-record-icon">
@@ -174,7 +173,6 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
                   </span>
                   <span className="ws-record-copy">
                     <strong>{tool.name}</strong>
-                    <span className="mono muted">{tool.id}</span>
                   </span>
                   <Badge tone={tool.access === 'WRITE' ? 'amber' : 'cyan'}>{tool.access}</Badge>
                   <ChevronRight size={15} />
@@ -190,15 +188,8 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
               </EmptyState>
             )}
           </div>
-          <p className="demo-note">
-            {word(
-              lang,
-              'Sample capabilities only. Nothing in this registry can execute.',
-              'サンプルCapabilityです。このRegistryから実行される処理はありません。',
-            )}
-          </p>
         </Panel>
-        <Panel
+        {current && <Panel
           title={current.name}
           eyebrow="CAPABILITY DETAIL"
           action={
@@ -206,6 +197,7 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
           }
         >
           <p className="muted ws-intro">{word(lang, ...current.description)}</p>
+          <details className="quiet-disclosure"><summary>{word(lang, 'Permissions & scope', '権限・範囲')}</summary>
           <dl className="detail-list">
             <div>
               <dt>{word(lang, 'Tool ID', 'Tool ID')}</dt>
@@ -234,22 +226,14 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
               </dd>
             </div>
           </dl>
-          <div className="ws-card-note">
-            <ShieldCheck size={18} />
-            <p>
-              {word(
-                lang,
-                'Inspect the approval experience without granting a capability or executing an action.',
-                '権限の付与やActionの実行をせずに、承認画面を確認できます。',
-              )}
-            </p>
-          </div>
+          </details>
           <Button onClick={() => setPreview(true)}>
             <ShieldCheck size={16} />
             {word(lang, 'Preview approval', '承認画面をプレビュー')}
           </Button>
-        </Panel>
+        </Panel>}
       </div>
+      <details className="quiet-disclosure"><summary>{word(lang, 'Action audit', '操作履歴')}</summary>
       <Panel
         title={word(lang, 'Action audit', 'Action監査')}
         eyebrow="DEMO EVENT"
@@ -294,7 +278,8 @@ export function Tools({ demo, lang }: { demo: boolean; lang: Language }) {
           </div>
         </dl>
       </Panel>
-      {preview && (
+      </details>
+      {preview && current && (
         <Modal
           title={word(lang, 'Approval preview · Demo', '承認プレビュー · Demo')}
           onClose={() => setPreview(false)}

@@ -2980,3 +2980,72 @@ body {
   .flow-growth summary { gap: 8px; }
   .conversation-details { margin: 0 12px; }
 }
+
+/* Sponge Flow: quiet workspaces, no stacked cards or always-open technical panels. */
+.quiet-workspace { max-width: 1100px; margin: 0 auto; padding: 10px 8px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.quiet-demo { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); margin: 0 0 6px; }
+.quiet-workspace .panel { background: transparent; box-shadow: none; border: 0; border-radius: 0; overflow: visible; }
+.quiet-workspace .panel-heading { padding: 10px 0 18px; }
+.quiet-workspace .panel-heading h2 { font-size: 17px; color: var(--text); }
+.quiet-workspace .panel-heading .badge { font-size: 10px; }
+.quiet-workspace .ws-memory-layout, .quiet-workspace .ws-agent-layout { display: grid; grid-template-columns: minmax(185px, 31%) minmax(0, 1fr); gap: clamp(25px, 4vw, 56px); align-items: start; }
+.quiet-workspace .ws-memory-layout > .panel, .quiet-workspace .ws-agent-layout > .panel { min-width: 0; min-height: 0; }
+.quiet-workspace .ws-memory-controls, .quiet-workspace .ws-memory-list, .quiet-workspace .ws-task-list, .quiet-workspace .ws-detail, .quiet-workspace .ws-plan-detail { padding: 0; }
+.quiet-workspace .ws-memory-list, .quiet-workspace .ws-task-list { max-height: none; min-height: 0; }
+.quiet-workspace .ws-memory-item, .quiet-workspace .ws-task-item, .quiet-workspace .ws-record { padding: 12px 10px; border: 0; border-radius: 16px; margin-bottom: 5px; min-height: 50px; }
+.quiet-workspace .ws-record-symbol, .quiet-workspace .ws-task-icon, .quiet-workspace .ws-record-icon { background: transparent; border: 0; width: 26px; height: 26px; }
+.quiet-workspace .ws-record-main, .quiet-workspace .ws-task-main, .quiet-workspace .ws-record-copy { min-width: 0; }
+.quiet-workspace .ws-record-main strong, .quiet-workspace .ws-task-main strong, .quiet-workspace .ws-record-copy strong { font-size: 14px; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+.quiet-workspace .ws-record-main .ws-record-meta { font-size: 11px; display: flex; margin-top: 5px; }
+.quiet-workspace .ws-detail-title { font-size: clamp(21px, 2vw, 28px); margin: 16px 0 18px; font-weight: 500; }
+.quiet-workspace .ws-memory-content { color: var(--text); font-size: 16px; line-height: 1.9; margin-bottom: 26px; overflow-wrap: anywhere; }
+.quiet-workspace .ws-detail-section { border: 0; padding: 12px 0; }
+.quiet-workspace .ws-detail-actions { border: 0; margin-top: 18px; padding: 0; }
+.quiet-workspace .ws-plan-toolbar { justify-content: flex-end; margin: 8px 0 12px; border: 0; }
+.quiet-plan-flow { margin: 18px 0; }
+.quiet-plan-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.quiet-plan-steps li { position: relative; }
+.quiet-plan-steps li:not(:last-child)::after { content: ''; position: absolute; top: 38px; left: 24px; width: 1px; height: 12px; background: #cdd5c2; pointer-events: none; }
+.quiet-plan-step { display: flex; align-items: center; gap: 13px; width: 100%; padding: 9px 12px; min-height: 46px; text-align: left; border: 0; border-radius: 14px; background: transparent; color: var(--text); }
+.quiet-plan-step strong { font-size: 14px; font-weight: 500; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.quiet-plan-step > span:last-child { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.quiet-plan-step .ws-step-number { margin: 0; flex: 0 0 25px; width: 25px; height: 25px; }
+.quiet-plan-step.is-focused, .quiet-plan-step:hover { background: #e8efd97a; }
+.quiet-workspace .ws-step-inspector { border: 0; padding: 10px 0; }
+.quiet-workspace .ws-step-description { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.quiet-disclosure { min-width: 0; margin: 8px 0; }
+.quiet-disclosure > summary { display: flex; align-items: center; cursor: pointer; list-style: none; color: var(--muted); padding: 12px 0; font-size: 13px; gap: 10px; }
+.quiet-disclosure > summary::-webkit-details-marker { display: none; }
+.quiet-disclosure > summary::after { content: '+'; margin-left: auto; font-size: 17px; }
+.quiet-disclosure[open] > summary::after { content: '−'; }
+.quiet-disclosure > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.quiet-disclosure > .two-columns { gap: 24px; }
+.quiet-workspace .ws-console { border: 0; margin: 0; padding: 12px; border-radius: 14px; background: #f1f3ed; }
+.quiet-tool-stack, .quiet-tools > .quiet-disclosure { width: 100%; max-width: 720px; margin: 0 auto; }
+.quiet-tool-stack { display: flex; flex-direction: column; gap: 18px; }
+.quiet-tool-stack > .panel { padding: 0; }
+.quiet-tool-stack > .panel > .detail-list, .quiet-tool-stack .quiet-disclosure > .detail-list { padding: 12px 0; }
+.quiet-tool-stack .ws-intro, .quiet-tool-stack .ws-toolbar, .quiet-tool-stack .ws-tabs, .quiet-tool-stack .ws-record-list { margin: 0; padding: 0; }
+.quiet-tool-stack .ws-tabs { margin: 12px 0; }
+.quiet-tool-stack .tab { border: 0; border-radius: 100px; background: transparent; padding: 8px 14px; color: var(--muted); }
+.quiet-tool-stack .tab.active { background: #e7edcf; color: #405332; }
+.quiet-tool-stack .ws-intro { margin-bottom: 12px; }
+.quiet-media { max-width: 700px; }
+.quiet-media-tabs { display: flex; justify-content: center; gap: 12px; margin: 18px 0 0; }
+.quiet-media-tabs button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 100px; padding: 12px 22px; background: transparent; color: var(--muted); font-size: 14px; }
+.quiet-media-tabs button[aria-pressed='true'] { background: #e7edcf; color: #405332; }
+.quiet-media-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 250px; color: #627653; background: radial-gradient(ellipse at 50% 45%, #e2edc12b, transparent 66%); }
+.quiet-media-stage h2 { color: var(--text); font-size: 23px; font-weight: 500; margin: 18px 0 6px; }
+.quiet-media-stage p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+.quiet-media-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.quiet-media .ws-observations { padding: 0; }
+@media (max-width: 850px) {
+  .quiet-workspace .ws-memory-layout, .quiet-workspace .ws-agent-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .quiet-disclosure > .two-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .quiet-workspace { padding: 6px 0 24px; }
+  .quiet-media-tabs button { padding: 10px 15px; }
+  .quiet-plan-step { padding: 9px 8px; gap: 8px; }
+  .quiet-plan-steps li:not(:last-child)::after { left: 20px; }
+}
