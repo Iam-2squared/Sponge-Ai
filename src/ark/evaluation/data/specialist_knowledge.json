@@ -1,0 +1,133 @@
+{
+  "version": "sponge-knowledge-1",
+  "notes": [
+    {
+      "id": "math-fractions",
+      "domain": "math",
+      "title": "Fractions",
+      "keywords": "fraction fractions rational denominator numerator divide division add subtract 分数 通分 約分 割り算",
+      "body": "For addition or subtraction, use a common denominator and combine numerators. For division by a nonzero fraction, multiply by its reciprocal. Reduce the result by the greatest common divisor.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-arithmetic",
+      "domain": "math",
+      "title": "Order of operations",
+      "keywords": "arithmetic calculate multiplication subtraction parentheses 計算 四則演算 掛け算",
+      "body": "Evaluate parentheses first, then multiplication and division, then addition and subtraction. Check signs and estimate the magnitude independently.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-linear",
+      "domain": "math",
+      "title": "Linear equations",
+      "keywords": "linear equation solve variable x algebra 方程式 一次方程式 移項",
+      "body": "Perform the same operation on both sides. Collect variable terms on one side and constants on the other; divide by the nonzero coefficient. Substitute the result back.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-quadratic",
+      "domain": "math",
+      "title": "Quadratic equations",
+      "keywords": "quadratic equation root roots larger smaller factor discriminant 二次方程式 因数分解 解",
+      "body": "For a*x^2+b*x+c=0 with a nonzero, the discriminant is b^2-4*a*c. Factorization or the quadratic formula gives roots. Check each root in the original equation.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-percent",
+      "domain": "math",
+      "title": "Percent change",
+      "keywords": "percent percentage price reduced discount rate 割合 パーセント 割引",
+      "body": "A decrease of p percent multiplies the original quantity by (1-p/100). An increase uses (1+p/100). Distinguish the change amount from the final value.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-series",
+      "domain": "math",
+      "title": "Arithmetic series",
+      "keywords": "sum integers consecutive sequence arithmetic series 等差数列 総和 数列",
+      "body": "For an arithmetic progression, sum = number of terms times the average of the first and last terms. Check whether the endpoints are inclusive.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-remainder",
+      "domain": "math",
+      "title": "Euclidean division",
+      "keywords": "remainder modulo modular divided integer 余り 剰余 除法",
+      "body": "For positive divisor d, write n=q*d+r with 0<=r<d. Check the remainder by reconstructing n.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-area",
+      "domain": "math",
+      "title": "Triangle area",
+      "keywords": "area triangle base height geometry 面積 三角形 底辺 高さ",
+      "body": "A triangle's area is half its base times the perpendicular height. Make sure the units agree.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-derivative",
+      "domain": "math",
+      "title": "Polynomial derivatives",
+      "keywords": "derivative differentiate calculus f polynomial power rule 微分 導関数 接線",
+      "body": "Differentiate each polynomial term using the power rule: d(x^n)/dx=n*x^(n-1). Constants differentiate to zero. Evaluate at the requested point only after differentiating.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-determinant",
+      "domain": "math",
+      "title": "Two-dimensional determinant",
+      "keywords": "determinant matrix linear algebra 行列 行列式 線形代数",
+      "body": "For a two-by-two matrix with rows (a,b) and (c,d), its determinant is a*d-b*c. Preserve the signs of the off-diagonal entries.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "math-probability",
+      "domain": "math",
+      "title": "Finite probability",
+      "keywords": "probability dice fair outcomes sample space 確率 サイコロ 場合の数",
+      "body": "For equally likely outcomes, probability is favorable outcomes divided by total outcomes. For independent dice, ordered pairs are distinct outcomes. Check that the probability lies between zero and one.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "python-conditional",
+      "domain": "coding",
+      "title": "Conditional expressions",
+      "keywords": "python conditional clamp absolute sign median distance middle ties compare 条件式 条件分岐 絶対値 中央値",
+      "body": "Python conditional expressions have form value_if_true if condition else value_if_false. Handle equal boundaries explicitly; nested conditionals should cover every ordering.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "python-integer",
+      "domain": "coding",
+      "title": "Integer arithmetic",
+      "keywords": "python floor division ceil div remainder modulo negative integer weighted score digits floor 除算 切り上げ 切り捨て 負数",
+      "body": "For positive d, Python // rounds toward negative infinity, and n == (n//d)*d+n%d. Ceiling division can be derived by negating the floor of the negated quotient.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "python-predicate",
+      "domain": "coding",
+      "title": "Boolean predicates",
+      "keywords": "python boolean divisible multiple predicate interval inside inclusive equality 真偽値 条件 範囲 倍数",
+      "body": "Comparison expressions return booleans. Distinguish inclusive from exclusive endpoints. Test negative integers, zero and boundary values. Match the requested return type.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "python-function",
+      "domain": "coding",
+      "title": "Function contracts",
+      "keywords": "python function signature return arguments parameters expression 関数 引数 戻り値",
+      "body": "Use the exact function name and parameter order specified. Follow permitted syntax and avoid side effects. Test representative and boundary inputs.",
+      "source": "Sponge authored reference note v1"
+    },
+    {
+      "id": "python-formula",
+      "domain": "coding",
+      "title": "Arithmetic expressions",
+      "keywords": "python square squares sum arithmetic triangle number weighted expression formula 数式 二乗 総和",
+      "body": "Translate mathematical grouping into explicit parentheses where needed. Use integer multiplication and division when the specification requires integer outputs. Check zero and negative inputs where allowed.",
+      "source": "Sponge authored reference note v1"
+    }
+  ]
+}
