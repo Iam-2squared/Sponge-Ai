@@ -23,3 +23,23 @@ claimed until both runs are completed and reviewed. Repeat with a separate,
 untuned held-out suite before any promotion. Do not use these public cases for
 training and then claim generalization on them. Startup failures must be
 resolved before measurement. No paid compute, automatic training, or promotion.
+
+## Stage 2–3: offline knowledge and sparse vectors
+
+The bundled 16 original reference notes cover mathematics and Python. The index
+uses binary lexical vectors and cosine similarity with English words and Japanese
+characters/bigrams. It is an in-memory index over versioned JSON, not a neural
+embedding model or a persistent vector database. Domain filtering, at most two
+notes per evaluation prompt, and existing context-budget checks keep CPU/RAM
+requirements small. No model weights are changed. The public development suite
+is not held-out; notes overlap its general topics, so scores are exploratory.
+
+Run a third profile from the same commit/config as baseline and guided:
+
+```powershell
+.\.venv\Scripts\python.exe -m ark.evaluation.specialist --config config.windows-qwen3.toml --profile retrieval --output benchmark-results/specialist-retrieval.json
+```
+
+Reports record the corpus hash and selected note IDs/similarities. Compare guided
+versus retrieval to isolate the effect of adding reference notes; no claims of
+semantic understanding or performance gain without real-model evaluation.

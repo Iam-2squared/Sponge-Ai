@@ -14,10 +14,13 @@ from time import perf_counter
 
 from ..config import load_config
 from ..intelligence import Intelligence, TaskMode
+from ..intelligence.context import ContextBudgetError
+from ..intelligence.policy import system_instruction
 from ..intelligence.runtime import local_engine
 from ..measurement import peak_ram_mib
 from .runner import source_hash
 from .scoring import score
+from .specialist_knowledge import VECTOR_VERSION, KnowledgeIndex, augment
 
 PROFILES = {
     "baseline": {"math": "", "coding": ""},
@@ -40,11 +43,18 @@ def load_development_suite() -> tuple[dict, str]:
 
 
 def prompt_for(case: dict, profile: str) -> str:
-    hint = PROFILES[profile][case["domain"]]
+    hint = PROFILES["guided" if profile == "retrieval" else profile][case["domain"]]
     return f"{hint}\n\n{case['prompt']}" if hint else case["prompt"]
 
 
-def evaluate(engine: Intelligence, cases: list[dict], profile: str) -> list[dict]:
+def evaluate(
+    engine: Intelligence,
+    cases: list[dict],
+    profile: str,
+    knowledge: KnowledgeIndex | None = None,
+) -> list[dict]:
+    if profile == "retrieval" and knowledge is None:
+        knowledge = KnowledgeIndex.bundled()
     rows = []
     for case in cases:
         engine.reset()
@@ -52,8 +62,24 @@ def evaluate(engine: Intelligence, cases: list[dict], profile: str) -> list[dict
         response = None
         error = None
         verdict = None
+        matches = ()
         try:
-            response = engine.chat(prompt_for(case, profile), TaskMode(case["mode"]))
+            prompt = prompt_for(case, profile)
+            mode = TaskMode(case["mode"])
+            if profile == "retrieval" and knowledge is not None:
+                matches = knowledge.search(case["prompt"], case["domain"])
+                while matches:
+                    candidate = augment(prompt, matches)
+                    try:
+                        engine.context.prepare(
+                            system_instruction(mode), (), candidate, engine.generation.max_tokens
+                        )
+                    except ContextBudgetError:
+                        matches = matches[:-1]
+                        continue
+                    prompt = candidate
+                    break
+            response = engine.chat(prompt, mode)
             verdict = score(response.text, case)
         except Exception as exc:
             error = f"{type(exc).__name__}: {exc}"
@@ -65,6 +91,10 @@ def evaluate(engine: Intelligence, cases: list[dict], profile: str) -> list[dict
             "reason": error or (verdict.reason if verdict else "no_result"),
             "runtime_error": error,
             "response": response.text if response else None,
+            "retrieved": [
+                {"id": match.note.id, "similarity": match.similarity, "source": match.note.source}
+                for match in matches
+            ],
             "latency_seconds": perf_counter() - before,
             "tokens_per_second_estimate": (
                 response.tokens_per_second_estimate if response else None
@@ -90,7 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--profile", choices=tuple(PROFILES), default="baseline")
+    parser.add_argument("--profile", choices=(*PROFILES, "retrieval"), default="baseline")
     args = parser.parse_args(argv)
     if args.output.exists():
         parser.error("output already exists; use a new path to preserve earlier results")
@@ -103,7 +133,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     suite, suite_hash = load_development_suite()
     engine = local_engine(config)
     started = perf_counter()
-    rows = evaluate(engine, suite["cases"], args.profile)
+    knowledge = KnowledgeIndex.bundled() if args.profile == "retrieval" else None
+    rows = evaluate(engine, suite["cases"], args.profile, knowledge)
     try:
         ram = peak_ram_mib()
     except OSError:
@@ -117,11 +148,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         "suite_sha256": suite_hash,
         "implementation_sha256": source_hash((
             "evaluation/specialist.py", "evaluation/scoring.py", "evaluation/coding.py",
+            "evaluation/specialist_knowledge.py",
             "intelligence/engine.py", "intelligence/context.py", "intelligence/policy.py",
             "intelligence/contracts.py", "intelligence/runtime.py", "models.py", "config.py",
         )),
         "timestamp": datetime.now(UTC).isoformat(),
         "profile": args.profile,
+        "knowledge": (
+            {"corpus_sha256": knowledge.digest, "vector_version": VECTOR_VERSION}
+            if knowledge else None
+        ),
         "model": {"name": model_path.name, "sha256": weights_hash},
         "configuration": {
             "context_size": config.context_size,
