@@ -1,8 +1,6 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Activity,
   ArrowUpRight,
-  Bell,
   Database,
   LayoutDashboard,
   Menu,
@@ -10,7 +8,6 @@ import {
   Search,
   Settings2,
   Shield,
-  ShieldCheck,
   Workflow,
   ScanEye,
   X,
@@ -159,6 +156,13 @@ function Shell() {
                 ? word(lang, 'Local model ready', 'モデル準備完了')
                 : word(lang, 'Mock · no model', 'Mock · モデルなし');
   const changeLocked = ark.pending || ark.status?.state === 'generating';
+  const sourceLabel = demo
+    ? word(lang, 'Demo · no model', 'Demo · モデルなし')
+    : ark.status?.model
+      ? ark.status.model.local_model
+        ? word(lang, 'Local model', 'ローカルモデル')
+        : word(lang, 'Mock · no model', 'Mock · モデルなし')
+      : word(lang, 'Local API', 'ローカル接続');
   return (
     <div className="app-shell">
       <a
@@ -224,22 +228,10 @@ function Shell() {
             >
               <item.icon size={18} />
               <span>{word(lang, item.en, item.ja)}</span>
-              {screen === item.id && <span className="active-dot" />}
             </a>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-status">
-            <div>
-              <span className={`session-dot ${!ark.connected ? 'offline' : ''}`} />
-              <strong>{phase}</strong>
-            </div>
-            <p>
-              {demo
-                ? word(lang, 'Demo · no model or devices', 'Demo · モデル・デバイス未接続')
-                : word(lang, '127.0.0.1 · single shared session', '127.0.0.1 · 単一共有セッション')}
-            </p>
-          </div>
           <a
             className={`nav-item ${screen === 'settings' ? 'active' : ''}`}
             href="#settings"
@@ -264,7 +256,7 @@ function Shell() {
             >
               <Menu size={20} />
             </button>
-            <span>{word(lang, current.en, current.ja)}</span>
+            <span className="mobile-screen-name">{word(lang, current.en, current.ja)}</span>
           </div>
           <div className="topbar-actions">
             <button className="command-search" onClick={() => setPalette(true)} aria-label={word(lang, 'Quick navigation', '画面を検索')} title={word(lang, 'Search · Ctrl+K', '検索 · Ctrl+K')}>
@@ -285,59 +277,20 @@ function Shell() {
               </select>
             </div>
             <button
-              className="language-button"
-              onClick={() =>
-                setPreferences({ ...preferences, language: lang === 'en' ? 'ja' : 'en' })
-              }
-            >
-              {lang === 'en' ? '日本語' : 'EN'}
-            </button>
-            <button
-              className="icon-button notifications-button"
+              className="source-status"
               onClick={() => setNotices(true)}
-              aria-label={word(lang, 'System notices', 'システム通知')}
+              aria-label={`${sourceLabel} · ${phase} · ${word(lang, 'Details', '詳細')}`}
+              title={phase}
             >
-              <Bell size={18} />
-              <span />
+              <span className={`session-dot ${!ark.connected || ark.status?.state === 'error' ? 'offline' : ''}`} />
+              {sourceLabel}
+              {(!ark.connected || ark.status?.state === 'error' || ark.status?.state === 'generating' || ark.status?.state === 'loading') && (
+                <span> · {phase}</span>
+              )}
             </button>
           </div>
         </header>
         <main id="main-content" className="main-content" ref={heading} tabIndex={-1}>
-          <div className={`environment-strip ${demo ? 'demo-strip' : ''}`}>
-            <div>
-              <span className="environment-symbol">
-                {demo ? <LayersIcon /> : <ShieldCheck size={13} />}
-              </span>
-              <strong>
-                {demo
-                  ? 'DEMO WORKSPACE'
-                  : !ark.connected
-                    ? 'LOCAL API · DISCONNECTED'
-                    : ark.status?.model?.local_model
-                      ? 'LOCAL MODEL'
-                      : ark.status?.model
-                        ? 'MOCK · NO MODEL'
-                        : 'LOCAL API · LOADING'}
-              </strong>
-              <span>
-                {demo
-                  ? word(
-                      lang,
-                      'Sample data · no real actions, metrics or model inference',
-                      'サンプルデータ · 実操作・実測値・モデル推論なし',
-                    )
-                  : word(
-                      lang,
-                      'Conversation only · all other services unavailable',
-                      '会話のみ接続 · その他のサービスは利用不可',
-                    )}
-              </span>
-            </div>
-            <span className="environment-phase">
-              <span className="status-dot" />
-              {phase}
-            </span>
-          </div>
           {(ark.error || ark.status?.error || ark.status?.warning) && (
             <div className="connection-notice">
               <Notice tone="error">
@@ -366,7 +319,7 @@ function Shell() {
             </div>
           )}
           {screen === 'dashboard' && (
-            <Dashboard ark={ark} demo={demo} lang={lang} navigate={navigate} />
+            <Dashboard lang={lang} navigate={navigate} />
           )}
           {screen === 'conversation' && (
             <>
@@ -445,7 +398,7 @@ function Shell() {
           title={word(lang, 'Workspace status', 'ワークスペースの状態')}
           onClose={() => setNotices(false)}
         >
-          <Badge tone={demo ? 'amber' : 'cyan'}>{phase}</Badge>
+          <Badge tone={demo ? 'amber' : 'cyan'}>{sourceLabel} · {phase}</Badge>
           <p>
             {word(
               lang,
@@ -467,9 +420,6 @@ function Shell() {
       )}
     </div>
   );
-}
-function LayersIcon() {
-  return <Activity size={13} />;
 }
 export default function App() {
   return (

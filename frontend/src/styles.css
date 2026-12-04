@@ -2882,3 +2882,101 @@ body {
   .flow-hero h1 { font-size: 36px; }
   .composer { border-radius: 25px; }
 }
+
+/* Flow / quieter shell: one navigation, one persistent source indicator. */
+.sidebar {
+  width: 192px;
+  padding: 28px 14px 16px;
+  overflow-y: auto;
+  background: var(--sidebar);
+}
+.sidebar .brand { margin-bottom: 34px; padding-left: 8px; }
+.sidebar .brand > img { width: 31px; height: 31px; }
+.sidebar .brand > span { font-size: 24px; }
+.sidebar .nav-item { min-height: 40px; padding: 9px 12px; margin-bottom: 5px; gap: 12px; }
+.sidebar .nav-item.active { background: linear-gradient(105deg, #f4edc95e, #e2edc05e); }
+.sidebar-bottom { padding-bottom: 0; padding-top: 20px; }
+.app-main { margin-left: 192px; }
+.topbar { height: 62px; padding: 0 30px; }
+.mobile-screen-name { display: none; }
+.topbar-actions { margin-left: auto; gap: 10px; }
+.source-status {
+  border: 0;
+  border-radius: 100px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  padding: 9px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.source-status:hover { background: #eef1e7; }
+.source-status .session-dot { flex-shrink: 0; }
+.main-content { padding-top: 12px; padding-bottom: 24px; }
+.flow-home { min-height: calc(100vh - 122px); gap: 24px; padding-bottom: 16px; }
+.flow-hero {
+  min-height: clamp(245px, 48vh, 430px);
+  padding: 24px clamp(14px, 5vw, 62px);
+  border-radius: 0;
+  overflow: visible;
+}
+.flow-hero::before {
+  inset: 0 0 0 18%;
+  background: radial-gradient(ellipse at 68% 42%, #e0edb72e, transparent 64%),
+    radial-gradient(ellipse at 39% 70%, #f4e9ac2b, transparent 65%);
+  transform: none;
+}
+.flow-hero::after { display: none; }
+.flow-hero h1 { font-size: clamp(30px, 4vw, 52px); margin-bottom: 24px; letter-spacing: -.05em; }
+.flow-hero .button { font-size: 13px; min-height: 42px; padding: 10px 18px; }
+.flow-growth { margin-top: auto; max-width: 780px; width: 100%; align-self: center; }
+.flow-growth summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.flow-growth summary::-webkit-details-marker,
+.conversation-details summary::-webkit-details-marker { display: none; }
+.flow-growth summary:focus-visible,
+.conversation-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.flow-growth-label { color: var(--text); font-weight: 500; }
+.flow-growth .flow-drops { flex: 1; margin: 0; gap: 4px; }
+.flow-growth .flow-drops span { height: 7px; }
+.flow-growth-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.flow-chevron { transition: transform .18s ease; }
+.flow-growth[open] .flow-chevron { transform: rotate(180deg); }
+.flow-growth-detail { padding: 12px 0 18px; }
+.conversation-layout { grid-template-columns: minmax(0, 1fr); max-width: 900px; margin: 0 auto; gap: 12px; }
+.conversation-toolbar { padding: 8px 12px; }
+.conversation-details { display: block; margin: 0 18px; }
+.conversation-details summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 12px; padding: 10px 0; }
+.conversation-details summary::after { content: ' +'; }
+.conversation-details[open] summary::after { content: ' −'; }
+.conversation-details-body { padding: 14px 0; max-width: 580px; }
+.conversation-details .detail-list { gap: 10px; }
+.conversation-details .detail-list > div { flex-direction: row; gap: 12px; }
+.conversation-details .detail-list dd { text-align: right; }
+.composer-wrap { border: 0; }
+.chat-welcome .prompt-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 18px; }
+.prompt-grid button { background: transparent; padding: 8px 12px; }
+.prompt-grid button:hover:not(:disabled) { background: #eef1e7; }
+@media (max-width: 760px) {
+  .sidebar { width: 216px; padding-top: 32px; }
+  .app-main { margin-left: 0; }
+  .topbar { height: 58px; padding: 0 14px; }
+  .mobile-screen-name { display: inline; }
+  .topbar-actions { gap: 4px; }
+  .source-status { font-size: 10px; padding: 6px 4px; }
+  .main-content { padding-top: 10px; }
+  .flow-home { min-height: calc(100vh - 100px); }
+  .flow-hero { min-height: 255px; padding: 18px 8px; }
+  .flow-growth summary { gap: 8px; }
+  .conversation-details { margin: 0 12px; }
+}

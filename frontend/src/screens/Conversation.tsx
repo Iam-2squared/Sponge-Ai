@@ -301,9 +301,9 @@ export function Conversation({
           )}
         </div>
       </section>
-      <aside className="conversation-aside">
-        <div className="eyebrow">SESSION CONTEXT</div>
-        <h3>{word(lang, 'In this conversation', 'この会話について')}</h3>
+      <details className="conversation-aside conversation-details">
+        <summary>{word(lang, 'In this conversation', 'この会話について')}</summary>
+        <div className="conversation-details-body">
         <dl className="detail-list">
           <div>
             <dt>{word(lang, 'Runtime', 'ランタイム')}</dt>
@@ -359,7 +359,8 @@ export function Conversation({
             'Resetは共有セッションをクリアします。既存ログは削除しません。Streaming・停止は今後のBackend契約が必要です。',
           )}
         </p>
-      </aside>
+        </div>
+      </details>
       {confirmReset && (
         <Modal
           title={word(lang, 'Reset this conversation?', '会話をリセットしますか？')}

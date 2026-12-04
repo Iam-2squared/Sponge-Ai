@@ -212,3 +212,13 @@ describe('source honesty and safe response rendering', () => {
     expect(markdown?.querySelector('script, img, a, [onclick], [onerror]')).toBeNull();
   });
 });
+
+describe('quiet conversation layout', () => {
+  it('keeps technical session details available but collapsed by default', () => {
+    const { container } = render(<Conversation ark={connection()} demo={false} lang="en" />);
+    const details = container.querySelector('details.conversation-details');
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute('open');
+    expect(within(details as HTMLElement).getByText('test-local.gguf')).toBeInTheDocument();
+  });
+});
