@@ -81,7 +81,6 @@ export function Conversation({
               <div className="welcome-mark">
                 <img src="/ark.svg" alt="" />
               </div>
-              <div className="eyebrow">ARK INTELLIGENCE</div>
               <h2>{word(lang, 'What’s on your mind?', '何から始めましょうか？')}</h2>
               <p>
                 {word(
@@ -128,7 +127,7 @@ export function Conversation({
               </div>
               <div className="message-body">
                 <div className="message-label">
-                  {message.role === 'assistant' ? 'ARK' : word(lang, 'You', 'あなた')}
+                  {message.role === 'assistant' ? 'Sponge' : word(lang, 'You', 'あなた')}
                   {message.role === 'assistant' && (
                     <span>
                       {demo
@@ -161,7 +160,7 @@ export function Conversation({
               </article>
               <div className="generation-indicator" role="status">
                 <span className="pulse-dot" />
-                {word(lang, 'ARK is preparing a response…', 'ARKが回答を生成しています…')}
+                {word(lang, 'Responding…', '応答中…')}
               </div>
             </>
           )}
@@ -194,7 +193,7 @@ export function Conversation({
               ref={input}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={word(lang, 'Message ARK…', 'ARKにメッセージを送る…')}
+              placeholder={word(lang, 'Write something…', 'メッセージを書く…')}
               disabled={!ready}
               rows={2}
               maxLength={32000}

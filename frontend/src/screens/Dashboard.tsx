@@ -1,19 +1,20 @@
-import {
-  Activity,
-  ArrowRight,
-  ArrowUpRight,
-  Cpu,
-  Database,
-  Layers,
-  MessageSquare,
-  ShieldCheck,
-  Workflow,
-  Zap,
-  Check,
-  Circle,
-} from 'lucide-react';
-import { Badge, Button, Panel, word, type Language } from '../components/ui';
+import { ArrowRight, Database, MessageSquare, Settings2, Workflow, Shield, ScanEye } from 'lucide-react';
+import { Button, word, type Language } from '../components/ui';
 import type { ArkConnection } from '../data/useArk';
+
+// Reviewed development snapshot, not runtime telemetry or a live GitHub query.
+const phases = [
+  ['Local core', 'ローカル推論', 'done'],
+  ['Intelligence', '会話・推論', 'done'],
+  ['Learning', '学習・評価', 'pending'],
+  ['Memory', '記憶', 'active'],
+  ['Tools', 'ツール', 'pending'],
+  ['Planning', '計画', 'pending'],
+  ['Media', '視覚・音声', 'pending'],
+  ['Computer', 'PC操作', 'pending'],
+  ['Personal', '個人文脈', 'pending'],
+  ['Improvement', '自己改善', 'pending'],
+] as const;
 
 export function Dashboard({
   ark,
@@ -30,372 +31,73 @@ export function Dashboard({
   const stateLabel = !connected
     ? word(lang, 'Disconnected', '未接続')
     : demo
-      ? word(lang, 'Demo environment', 'Demo環境')
+      ? word(lang, 'Demo · no model', 'Demo · モデルなし')
       : status?.state === 'ready'
-        ? word(lang, 'Ready for conversation', '会話の準備完了')
+        ? status.model?.local_model
+          ? word(lang, 'Ready', '準備完了')
+          : word(lang, 'Mock · no model', 'Mock · モデルなし')
         : status?.state === 'generating'
-          ? word(lang, 'Generating response', '回答を生成中')
+          ? word(lang, 'Responding', '応答中')
           : status?.state === 'error'
             ? word(lang, 'Needs attention', '確認が必要')
-            : word(lang, 'Loading runtime', 'ランタイム準備中');
-  const now = new Date();
+            : word(lang, 'Connecting', '接続中');
+  const links = [
+    { id: 'memory', icon: Database, label: word(lang, 'Memory', '記憶') },
+    { id: 'agents', icon: Workflow, label: word(lang, 'Plans', '計画') },
+    { id: 'tools', icon: Shield, label: word(lang, 'Tools', 'ツール') },
+    { id: 'vision', icon: ScanEye, label: word(lang, 'Media', '視覚・音声') },
+    { id: 'settings', icon: Settings2, label: word(lang, 'Settings', '設定') },
+  ];
   return (
-    <div className="screen-stack dashboard">
-      <div className="page-intro">
-        <div>
-          <div className="eyebrow">YOUR PERSONAL AI WORKSPACE</div>
-          <h1>
-            {word(lang, 'Command Center', 'コマンドセンター')}
-            <span className="heading-period">.</span>
-          </h1>
-          <p>
-            {word(
-              lang,
-              'Everything you need. A little more in focus.',
-              '必要な情報をひとつに。次の一歩を、もっと明確に。',
-            )}
-          </p>
-        </div>
-        <div className="date-label">
-          {now.toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'en-US', {
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}
-        </div>
-      </div>
-      <section className="command-hero">
-        <div className="hero-content">
-          <Badge tone={demo ? 'amber' : connected ? 'cyan' : 'neutral'}>
-            <span className="status-dot" />
-            {stateLabel}
-          </Badge>
-          <h2>
-            {word(lang, 'A quiet space.', '落ち着いた空間。')}
-            <br />
-            <span>{word(lang, 'A capable companion.', '頼れるパートナー。')}</span>
-          </h2>
-          <p>
-            {word(
-              lang,
-              'Think, create and move forward with ARK. Your intelligence, connected in one place.',
-              'ARKと考え、つくり、前へ進む。あなたのための知能を、ひとつの場所に。',
-            )}
-          </p>
-          <Button variant="primary" onClick={() => navigate('conversation')}>
-            <MessageSquare size={16} />
-            {word(lang, 'Start a conversation', '会話を始める')}
-            <ArrowUpRight size={16} />
-          </Button>
-          <div className="hero-footnote">
-            <ShieldCheck size={13} />
-            {demo
-              ? word(lang, 'Interface demonstration · no model connected', 'UIデモ · モデル未接続')
-              : word(
-                  lang,
-                  'Loopback session · no offline attestation',
-                  'Loopbackセッション · オフライン証明ではありません',
-                )}
-          </div>
-        </div>
-        <div className="core-visual" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="orbit orbit-three" />
-          <div className="core-cross core-cross-h" />
-          <div className="core-cross core-cross-v" />
-          <div className="core-center">
-            <img src="/ark.svg" alt="" />
-          </div>
-          <span className="core-coordinate coordinate-one">ARK / INTELLIGENCE</span>
-          <span className="core-coordinate coordinate-two">
-            {demo ? 'INTERFACE DEMO' : 'LOCAL SESSION'}
-          </span>
-          <span className="orbit-point point-one" />
-          <span className="orbit-point point-two" />
-        </div>
+    <div className="screen-stack flow-home">
+      <section className="flow-hero">
+        <p className="flow-status"><span className={`session-dot ${connected ? '' : 'offline'}`} />{stateLabel}</p>
+        <h1>{word(lang, 'What’s on your mind?', '今日は、何をしよう。')}</h1>
+        <Button variant="primary" onClick={() => navigate('conversation')}>
+          {word(lang, 'Start a conversation', '会話を始める')}
+          <ArrowRight size={18} />
+        </Button>
       </section>
-      <div className="metrics-grid">
-        {[
-          {
-            icon: <Cpu size={17} />,
-            label: word(lang, 'Inference runtime', '推論ランタイム'),
-            value: demo
-              ? 'Demo'
-              : !connected
-                ? '—'
-                : status?.model?.local_model
-                  ? 'Local'
-                  : status?.model
-                    ? 'Mock'
-                    : '—',
-            note: demo
-              ? word(lang, 'No LLM inference', 'LLM推論なし')
-              : status?.model?.name ||
-                word(lang, 'Connect a local runtime', 'ローカルランタイムに接続'),
-            screen: 'settings',
-          },
-          {
-            icon: <Activity size={17} />,
-            label: word(lang, 'System resources', 'システム資源'),
-            value: word(lang, 'Unavailable', '利用不可'),
-            note: word(lang, 'CPU / GPU / RAM not exposed', 'CPU / GPU / RAM API未公開'),
-            screen: 'settings',
-          },
-          {
-            icon: <Database size={17} />,
-            label: word(lang, 'Long-term memory', '長期記憶'),
-            value: demo ? word(lang, 'Explore', '見る') : word(lang, 'Unavailable', '利用不可'),
-            note: demo
-              ? word(lang, 'Demo dataset · preview only', 'Demoデータ · プレビュー専用')
-              : word(lang, 'No Memory API on main', 'mainにMemory APIなし'),
-            screen: 'memory',
-          },
-          {
-            icon: <Workflow size={17} />,
-            label: word(lang, 'Agent workspace', 'Agentワークスペース'),
-            value: demo
-              ? word(lang, 'Preview', 'プレビュー')
-              : word(lang, 'Unavailable', '利用不可'),
-            note: demo
-              ? word(lang, 'Sample plans · no execution', 'サンプル計画 · 実行なし')
-              : word(lang, 'Agent runtime not connected', 'Agentランタイム未接続'),
-            screen: 'agents',
-          },
-        ].map((item) => (
-          <button
-            className="metric-card"
-            key={item.screen + item.label}
-            onClick={() => navigate(item.screen)}
-          >
-            <div className="metric-label">
-              {item.icon}
-              <span>{item.label}</span>
-              <ArrowUpRight size={14} />
-            </div>
-            <div className="metric-value">{item.value}</div>
-            <div className="metric-note">{item.note}</div>
+      <nav className="flow-section flow-links" aria-label={word(lang, 'Workspaces', 'ワークスペース')}>
+        {links.map(({ id, icon: Icon, label }) => (
+          <button className="flow-link" key={id} onClick={() => navigate(id)}>
+            <Icon size={17} />{label}
           </button>
         ))}
-      </div>
-      <div className="dashboard-grid">
-        <Panel
-          title={word(lang, 'Workspace overview', 'ワークスペース概要')}
-          eyebrow="AT A GLANCE"
-          action={<Badge tone="neutral">{demo ? 'DEMO' : 'LOCAL API'}</Badge>}
-        >
-          <div className="capability-list">
-            {[
-              [
-                <MessageSquare size={18} />,
-                word(lang, 'Conversation', '会話'),
-                word(lang, 'Your direct line to ARK', 'ARKと直接対話する'),
-                demo ? 'Demo' : connected ? 'API' : 'Unavailable',
-                'conversation',
-              ],
-              [
-                <Layers size={18} />,
-                word(lang, 'Memory & context', '記憶とContext'),
-                word(lang, 'Keep what matters within reach', '大切な情報に、いつでも届く'),
-                demo ? 'Demo' : 'Unavailable',
-                'memory',
-              ],
-              [
-                <Workflow size={18} />,
-                word(lang, 'Planning & execution', '計画と実行'),
-                word(lang, 'Follow every step of the process', '計画の各ステップを確認する'),
-                demo ? 'Demo' : 'Unavailable',
-                'agents',
-              ],
-            ].map(([icon, title, description, badge, screen]) => (
-              <button
-                className="capability-row"
-                key={String(screen)}
-                onClick={() => navigate(String(screen))}
-              >
-                <span className="capability-icon">{icon}</span>
-                <span>
-                  <strong>{title}</strong>
-                  <small>{description}</small>
-                </span>
-                <Badge tone={badge === 'API' ? 'cyan' : badge === 'Demo' ? 'amber' : 'neutral'}>
-                  {badge}
-                </Badge>
-                <ArrowRight size={15} />
-              </button>
+      </nav>
+      <section className="flow-section">
+        <h2>{word(lang, 'Growth', '成長')}</h2>
+        <div className="flow-progress">
+          <div>
+            <div className="flow-count">2 <span>/ 10</span></div>
+            <p>{word(lang, 'Official gates passed', '正式Gate通過')}</p>
+            <div className="flow-drops" aria-hidden="true">
+              {phases.map(([en, , state]) => <span key={en} className={state} />)}
+            </div>
+            <p className="flow-snapshot">{word(lang, 'Development snapshot · 2026-12-04 · not live', '開発記録 · 2026-12-04 · ライブ値ではありません')}</p>
+            <p className="flow-snapshot">{word(lang, 'Memory integration PR #649 is separate from this UI.', '記憶の統合PR #649はこのUIと未接続です。')}</p>
+          </div>
+          <ol className="flow-phases">
+            {phases.map(([en, ja, state], index) => (
+              <li className={state} key={en}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <span>{word(lang, en, ja)}</span>
+                <span>{state === 'done' ? 'PASS' : state === 'active' ? word(lang, 'Integrating', '統合中') : word(lang, 'Pending gate', 'Gate未通過')}</span>
+              </li>
             ))}
-          </div>
-          <div className="panel-footer">
-            <ShieldCheck size={14} />
-            {word(
-              lang,
-              'Tool execution and device capture are disabled.',
-              'Tool実行とデバイス取得は無効です。',
-            )}
-          </div>
-        </Panel>
-        <Panel
-          title={word(lang, 'Runtime details', 'ランタイム詳細')}
-          eyebrow="CONNECTED INTELLIGENCE"
-          action={<Zap size={17} className="accent" />}
-        >
-          <div className="runtime-identity">
-            <span className="runtime-mark">
-              <img src="/ark.svg" alt="" />
-            </span>
-            <div>
-              <strong>
-                {demo ? 'ARK Demo Adapter' : status?.model?.family || 'ARK Local Runtime'}
-              </strong>
-              <p>
-                {demo
-                  ? word(lang, 'Deterministic · no model', '定型応答 · モデルなし')
-                  : status?.model?.quantization || word(lang, 'Awaiting backend', 'Backend待機中')}
-              </p>
-            </div>
-          </div>
-          <dl className="runtime-grid">
-            <div>
-              <dt>{word(lang, 'Intelligence', '推論基盤')}</dt>
-              <dd>{status?.intelligence || '—'}</dd>
-            </div>
-            <div>
-              <dt>{word(lang, 'Context capacity', 'Context容量')}</dt>
-              <dd>
-                {status?.model?.context_capacity.toLocaleString() || '—'}
-                <small>{status?.model ? ' tokens' : ''}</small>
-              </dd>
-            </div>
-            <div>
-              <dt>{word(lang, 'Session logging', 'セッションログ')}</dt>
-              <dd>{!status ? '—' : status.logging ? 'Local JSONL' : word(lang, 'Off', 'オフ')}</dd>
-            </div>
-            <div>
-              <dt>{word(lang, 'Network isolation', 'ネットワーク分離')}</dt>
-              <dd>{word(lang, 'Not attested', '未証明')}</dd>
-            </div>
-          </dl>
-          <button className="panel-link" onClick={() => navigate('settings')}>
-            {word(lang, 'View runtime settings', 'ランタイム設定を見る')}
-            <ArrowRight size={14} />
-          </button>
-        </Panel>
-      </div>
-      <div className="dashboard-grid lower-grid">
-        <Panel
-          title={word(lang, 'Recent activity', '最近のアクティビティ')}
-          action={
-            <Badge>
-              {demo
-                ? word(lang, 'Sample timeline', 'サンプル履歴')
-                : word(lang, 'Session only', '現セッションのみ')}
-            </Badge>
-          }
-        >
-          <div className="activity-list">
-            {demo ? (
-              [
-                [
-                  word(lang, 'Command Center preview opened', 'Command Centerプレビューを開始'),
-                  word(lang, 'UI demonstration · sample event', 'UIデモ · サンプルイベント'),
-                  'UI',
-                ],
-                [
-                  word(lang, 'Conversation adapter is available', '会話Adapterを利用可能'),
-                  word(
-                    lang,
-                    'Demo responses are generated in memory',
-                    'Demo応答はメモリ内で生成されます',
-                  ),
-                  'CHAT',
-                ],
-                [
-                  word(lang, 'Permission boundaries preserved', '権限の境界を維持'),
-                  word(
-                    lang,
-                    'No tools, camera or microphone connected',
-                    'Tool・カメラ・マイクは未接続',
-                  ),
-                  'SAFETY',
-                ],
-              ].map(([title, description, tag]) => (
-                <div className="activity-item" key={tag}>
-                  <span className="activity-symbol">
-                    <Check size={13} />
-                  </span>
-                  <div>
-                    <strong>{title}</strong>
-                    <p>{description}</p>
-                  </div>
-                  <span className="activity-tag">{tag}</span>
-                </div>
-              ))
-            ) : status?.messages.length ? (
-              status.messages.slice(-3).map((m, i) => (
-                <div className="activity-item" key={i}>
-                  <span className="activity-symbol">
-                    <MessageSquare size={13} />
-                  </span>
-                  <div>
-                    <strong>
-                      {m.role === 'user'
-                        ? word(lang, 'Message sent', 'メッセージ送信')
-                        : word(lang, 'Response received', '回答受信')}
-                    </strong>
-                    <p>{m.content.slice(0, 100)}</p>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="muted padded">
-                {word(
-                  lang,
-                  'No conversation activity in this session.',
-                  'このセッションの会話履歴はありません。',
-                )}
-              </p>
-            )}
-          </div>
-        </Panel>
-        <Panel
-          title={word(lang, 'System notices', 'システム通知')}
-          action={
-            <span className="notification-count">
-              {status?.error || status?.warning ? '2' : '1'}
-            </span>
-          }
-        >
-          <div className="system-notice">
-            <span className="notice-symbol">
-              <Circle size={16} />
-            </span>
-            <div>
-              <h3>{word(lang, 'A foundation for what’s next', '次の進化のための基盤')}</h3>
-              <p>
-                {word(
-                  lang,
-                  'Memory, agents and multimodal services await backend integration. Explore their workspaces in Demo.',
-                  'Memory・Agent・マルチモーダルはBackend統合待ちです。Demoで操作を確認できます。',
-                )}
-              </p>
-              <button className="text-button" onClick={() => navigate('tools')}>
-                {word(lang, 'Review permissions', '権限を確認')}
-                <ArrowRight size={13} />
-              </button>
-            </div>
-          </div>
-          {(status?.error || status?.warning) && (
-            <p className="alert-text padded" role="alert">
-              {status.error || status.warning}
-            </p>
-          )}
-          <div className="panel-footer">
-            <ShieldCheck size={14} />
-            {word(lang, 'No external tool actions enabled', '外部Tool操作は無効です')}
-          </div>
-        </Panel>
-      </div>
+          </ol>
+        </div>
+      </section>
+      <section className="flow-section">
+        <h2>{word(lang, 'Recent', '最近の会話')}</h2>
+        {demo ? <p className="muted">{word(lang, 'Demo · no real conversation history', 'Demo · 実際の会話履歴なし')}</p> : status?.messages.length ? (
+          <ul className="flow-activity">
+            {status.messages.slice(-3).map((message, index) => (
+              <li key={index}><MessageSquare size={16} /><span>{message.content.slice(0, 140)}</span></li>
+            ))}
+          </ul>
+        ) : <p className="muted">{word(lang, 'No conversation yet.', 'まだ会話はありません。')}</p>}
+      </section>
     </div>
   );
 }

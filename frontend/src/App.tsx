@@ -3,8 +3,6 @@ import {
   Activity,
   ArrowUpRight,
   Bell,
-  ChevronDown,
-  Command,
   Database,
   LayoutDashboard,
   Menu,
@@ -32,16 +30,16 @@ import { Settings, type Preferences } from './screens/Settings';
 const navigation = [
   {
     id: 'dashboard',
-    en: 'Command Center',
-    ja: 'コマンドセンター',
+    en: 'Home',
+    ja: 'ホーム',
     icon: LayoutDashboard,
     shortcut: '1',
   },
   { id: 'conversation', en: 'Conversation', ja: '会話', icon: MessageSquare, shortcut: '2' },
   { id: 'memory', en: 'Memory', ja: '記憶', icon: Database, shortcut: '3' },
-  { id: 'agents', en: 'Agent Workspace', ja: 'Agentワークスペース', icon: Workflow, shortcut: '4' },
-  { id: 'tools', en: 'Tools & Permissions', ja: 'Toolと権限', icon: Shield, shortcut: '5' },
-  { id: 'vision', en: 'Vision & Voice', ja: '視覚と音声', icon: ScanEye, shortcut: '6' },
+  { id: 'agents', en: 'Plans', ja: '計画', icon: Workflow, shortcut: '4' },
+  { id: 'tools', en: 'Tools', ja: 'ツール', icon: Shield, shortcut: '5' },
+  { id: 'vision', en: 'Media', ja: '視覚・音声', icon: ScanEye, shortcut: '6' },
   { id: 'settings', en: 'Settings', ja: '設定', icon: Settings2, shortcut: '7' },
 ] as const;
 function screenFromHash() {
@@ -62,7 +60,7 @@ function loadPreferences(): Preferences {
   } catch {
     /* Storage is optional. */
   }
-  return { language: 'en', theme: 'graphite', reducedMotion: false };
+  return { language: 'ja', theme: 'graphite', reducedMotion: false };
 }
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -72,7 +70,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() {
     return this.state.failed ? (
       <div className="fatal-error">
-        <img src="/ark.svg" alt="ARK" />
+        <img src="/ark.svg" alt="Sponge" />
         <h1>The workspace needs a refresh.</h1>
         <p>画面を再読み込みしてください。実行中のBackend処理は自動再送信されません。</p>
         <Button onClick={() => location.reload()}>Reload workspace</Button>
@@ -213,20 +211,8 @@ function Shell() {
         </button>
         <a className="brand" href="#dashboard" onClick={() => navigate('dashboard')}>
           <img src="/ark.svg" alt="" />
-          <span>
-            ARK<span className="brand-ai">AI</span>
-            <small>PERSONAL INTELLIGENCE</small>
-          </span>
+          <span>Sponge</span>
         </a>
-        <button className="workspace-selector" onClick={() => setNotices(true)}>
-          <span className="workspace-avatar">P</span>
-          <span>
-            <strong>{word(lang, 'Personal workspace', '個人ワークスペース')}</strong>
-            <small>{word(lang, 'Local-first environment', 'ローカル優先の環境')}</small>
-          </span>
-          <ChevronDown size={13} />
-        </button>
-        <div className="nav-group-label">WORKSPACE</div>
         <nav>
           {navigation.slice(0, 6).map((item) => (
             <a
@@ -253,20 +239,6 @@ function Shell() {
                 ? word(lang, 'Demo · no model or devices', 'Demo · モデル・デバイス未接続')
                 : word(lang, '127.0.0.1 · single shared session', '127.0.0.1 · 単一共有セッション')}
             </p>
-            <div className="status-lines">
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
           </div>
           <a
             className={`nav-item ${screen === 'settings' ? 'active' : ''}`}
@@ -277,14 +249,6 @@ function Shell() {
             <Settings2 size={18} />
             <span>{word(lang, 'Settings', '設定')}</span>
           </a>
-          <div className="sidebar-profile">
-            <span className="profile-avatar">Y</span>
-            <div>
-              <strong>{word(lang, 'Your space', 'あなたの空間')}</strong>
-              <small>ARK AI · UI FOUNDATION</small>
-            </div>
-            <span className="profile-dot" />
-          </div>
         </div>
       </aside>
       <div className="app-main" inert={mobileOpen ? true : undefined}>
@@ -300,17 +264,11 @@ function Shell() {
             >
               <Menu size={20} />
             </button>
-            <span className="breadcrumb-home">Workspace</span>
-            <span className="breadcrumb-divider">/</span>
             <span>{word(lang, current.en, current.ja)}</span>
           </div>
           <div className="topbar-actions">
-            <button className="command-search" onClick={() => setPalette(true)}>
-              <Search size={14} />
-              <span>{word(lang, 'Quick navigation', '画面を検索')}</span>
-              <kbd>
-                <Command size={11} /> K
-              </kbd>
+            <button className="command-search" onClick={() => setPalette(true)} aria-label={word(lang, 'Quick navigation', '画面を検索')} title={word(lang, 'Search · Ctrl+K', '検索 · Ctrl+K')}>
+              <Search size={18} />
             </button>
             <div className="mode-control">
               <label className="sr-only" htmlFor="adapter-mode">
@@ -342,7 +300,6 @@ function Shell() {
               <Bell size={18} />
               <span />
             </button>
-            <span className="topbar-avatar">Y</span>
           </div>
         </header>
         <main id="main-content" className="main-content" ref={heading} tabIndex={-1}>
@@ -415,18 +372,10 @@ function Shell() {
             <>
               <div className="page-intro compact-intro">
                 <div>
-                  <div className="eyebrow">THINK TOGETHER</div>
                   <h1>
                     {word(lang, 'Conversation', '会話')}
                     <span className="heading-period">.</span>
                   </h1>
-                  <p>
-                    {word(
-                      lang,
-                      'An open channel for your next idea.',
-                      '次のアイデアへつながる対話を。',
-                    )}
-                  </p>
                 </div>
                 <Badge tone="cyan">{word(lang, 'One shared session', '単一共有セッション')}</Badge>
               </div>
@@ -436,18 +385,10 @@ function Shell() {
           {['memory', 'agents', 'tools', 'vision'].includes(screen) && (
             <div className="page-intro compact-intro">
               <div>
-                <div className="eyebrow">ARK WORKSPACE</div>
                 <h1>
                   {word(lang, current.en, current.ja)}
                   <span className="heading-period">.</span>
                 </h1>
-                <p>
-                  {word(
-                    lang,
-                    'Understand the details. Stay in control.',
-                    '詳細を把握し、主導権を保つ。',
-                  )}
-                </p>
               </div>
               <Badge tone={demo ? 'amber' : 'neutral'}>
                 {demo ? 'Demo' : word(lang, 'Unavailable', '利用不可')}
@@ -461,16 +402,6 @@ function Shell() {
           {screen === 'settings' && (
             <Settings preferences={preferences} onChange={setPreferences} status={ark.status} />
           )}
-          <footer className="app-footer">
-            <span>
-              ARK AI <span className="footer-dot">·</span>{' '}
-              {word(lang, 'Built for your world.', 'あなたの世界のために。')}
-            </span>
-            <span>
-              <ShieldCheck size={12} />
-              {word(lang, 'Local-first. Human in control.', 'ローカル優先。主導権はあなたに。')}
-            </span>
-          </footer>
         </main>
       </div>
       {palette && (

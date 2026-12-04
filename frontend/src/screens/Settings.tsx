@@ -59,7 +59,7 @@ export function Settings({
                   <span />
                 </span>
                 <span>
-                  {theme === 'graphite' ? 'Graphite' : 'Deep Navy'}
+                  {theme === 'graphite' ? word(lang, 'Flow', 'フロー') : word(lang, 'Warm', 'ウォーム')}
                   {preferences.theme === theme && <Check size={15} />}
                 </span>
               </button>
