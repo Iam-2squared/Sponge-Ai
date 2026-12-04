@@ -22,6 +22,7 @@ Do not commit the database or its WAL/SHM files.
 ```text
 /remember fruit 好きな果物は青いりんごです
 /recall 青いりんごについて教えて
+/recall-id fruit 好きな果物は何でしたか？
 /reset
 /exit
 ```
@@ -30,6 +31,10 @@ Run again with the same database, owner and namespace, and repeat /recall.
 The explicit recall path searches the real SQLite store, excludes expired
 records, and sends bounded lexical matches to the existing local backend.
 The Echo result displays the assembled input, not semantic understanding.
+`/recall-id ID QUESTION` retrieves exactly the source ID in the current scope,
+without relying on lexical overlap between the note and the question. Missing,
+expired, oversized, or budget-excluded notes do not trigger inference. A query
+without supported lexical tokens cannot fall back to listing unrelated notes.
 
 Only /remember writes a record. Duplicate source IDs are rejected rather than
 overwritten. Normal chat does not retrieve notes. Recall uses an isolated
@@ -48,7 +53,8 @@ store semantics.
 python -m pytest tests/test_memory_chat_integration.py
 ```
 
-Six focused tests exercise durable reopen, explicit-only persistence, scope and
-expiry, context budget, ordinary-chat isolation and input limits. Echo tests
+Focused tests exercise durable reopen, explicit-only persistence, scope and
+expiry, context budget, ordinary-chat isolation, input limits, exact-ID recall,
+no-inference on misses, and the CLI command path. Echo tests
 prove data flow, not real-model answer quality. CI and physical GGUF validation
 must be confirmed separately. This stacked draft does not merge PR #8 or main.

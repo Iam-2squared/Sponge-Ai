@@ -5,7 +5,7 @@ import pytest
 from ark.intelligence.contracts import Capabilities
 from ark.intelligence.engine import Intelligence
 from ark.memory import MemoryConflictError, MemoryQuery, MemoryScope, MemoryWrite, SQLiteMemoryStore
-from ark.memory_chat import MemoryConversation
+from ark.memory_chat import MemoryConversation, main
 from ark.models import EchoBackend, GenerationConfig
 
 
@@ -66,7 +66,7 @@ def test_scope_and_expiry(tmp_path):
 def test_bounded_recall_fits_small_context(tmp_path):
     scope = MemoryScope("local")
     store = SQLiteMemoryStore(tmp_path / "memory.sqlite3")
-    session = session_for(store, scope, capacity=1100)
+    session = session_for(store, scope, capacity=1800)
     for n in range(3):
         session.remember(str(n), "apple " + "x" * 700)
     response, count = session.recall("apple")
@@ -93,3 +93,80 @@ def test_note_and_question_bounds(tmp_path):
         session.recall("x" * 1025)
     with pytest.raises(ValueError):
         session.recall(" ")
+
+
+def test_exact_source_recall_without_lexical_overlap(tmp_path):
+    store = SQLiteMemoryStore(tmp_path / "memory.sqlite3")
+    scope = MemoryScope("local", "notes")
+    first = session_for(store, scope)
+    first.remember("project", "採用した計画は青です")
+    first.remember("other", "unrelated PRIVATE")
+    reopened = session_for(SQLiteMemoryStore(tmp_path / "memory.sqlite3"), scope)
+    response, count = reopened.recall("What did we decide?", source_id="project")
+    assert count == 1
+    assert response is not None
+    assert "採用した計画は青です" in response.text
+    assert "PRIVATE" not in response.text
+    assert not reopened.engine.history
+
+
+def test_empty_recall_does_not_call_backend(tmp_path, monkeypatch):
+    scope = MemoryScope("local")
+    store = SQLiteMemoryStore(tmp_path / "memory.sqlite3")
+    session = session_for(store, scope)
+    session.remember("a", "apple PRIVATE")
+
+    def unexpected_generate(*args, **kwargs):
+        pytest.fail("no model call is permitted without a usable note")
+
+    monkeypatch.setattr(EchoBackend, "generate", unexpected_generate)
+    assert session.recall("banana") == (None, 0)
+    assert session.recall("?!") == (None, 0)
+    assert session.recall("質問", source_id="missing") == (None, 0)
+    assert not session.engine.history
+
+
+def test_exact_source_scope_and_expiry(tmp_path, monkeypatch):
+    store = SQLiteMemoryStore(tmp_path / "memory.sqlite3", clock_ms=lambda: 1000)
+    scope = MemoryScope("local", "notes")
+    store.put(MemoryWrite(MemoryScope("other", "notes"), "a", "SECRET"))
+    store.put(MemoryWrite(MemoryScope("local", "other"), "b", "PRIVATE"))
+    store.put(MemoryWrite(scope, "c", "EXPIRED", expires_at_ms=999))
+    session = session_for(store, scope)
+
+    def unexpected_generate(*args, **kwargs):
+        pytest.fail("out-of-scope or expired notes must not reach the model")
+
+    monkeypatch.setattr(EchoBackend, "generate", unexpected_generate)
+    for source_id in ("a", "b", "c"):
+        assert session.recall("show note", source_id=source_id) == (None, 0)
+
+
+def test_recall_without_budget_does_not_call_backend(tmp_path, monkeypatch):
+    session = session_for(
+        SQLiteMemoryStore(tmp_path / "memory.sqlite3"),
+        MemoryScope("local"),
+        capacity=1100,
+    )
+    session.remember("a", "apple " + "x" * 700)
+
+    def unexpected_generate(*args, **kwargs):
+        pytest.fail("note must fit before a model call")
+
+    monkeypatch.setattr(EchoBackend, "generate", unexpected_generate)
+    assert session.recall("apple") == (None, 0)
+
+
+def test_cli_exact_source_and_missing_note(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "memory.sqlite3"
+    commands = iter((
+        "/remember project 日本語の記憶",
+        "/recall-id project What was saved?",
+        "/recall-id missing What was saved?",
+        "/exit",
+    ))
+    monkeypatch.setattr("builtins.input", lambda _: next(commands))
+    assert main(["--db", str(path), "--owner", "local", "--namespace", "notes"]) == 0
+    output = capsys.readouterr().out
+    assert "日本語の記憶" in output
+    assert "model not called" in output

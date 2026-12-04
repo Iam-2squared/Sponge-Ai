@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import unicodedata
 from collections.abc import Sequence
 
 from ark.config import load_config
@@ -15,7 +17,14 @@ from ark.intelligence.contracts import Capabilities, Response, TaskMode
 from ark.intelligence.engine import Intelligence
 from ark.intelligence.policy import system_instruction
 from ark.intelligence.runtime import local_engine
-from ark.memory import MemoryQuery, MemoryRecord, MemoryScope, MemoryWrite, SQLiteMemoryStore
+from ark.memory import (
+    MemoryQuery,
+    MemoryRecord,
+    MemoryScope,
+    MemoryWrite,
+    SQLiteMemoryStore,
+    deterministic_memory_id,
+)
 from ark.models import EchoBackend
 
 
@@ -37,15 +46,30 @@ class MemoryConversation:
     def chat(self, text: str) -> Response:
         return self.engine.chat(text)
 
-    def recall(self, question: str) -> tuple[Response, int]:
+    def recall(
+        self, question: str, *, source_id: str | None = None
+    ) -> tuple[Response | None, int]:
+        """Return no response when no bounded, scoped note can support the answer."""
         question = question.strip()
         if not question or len(question.encode("utf-8")) > 1024:
             raise ValueError("recall question must contain 1 to 1024 UTF-8 bytes")
-        notes = self.store.search(MemoryQuery(self.scope, question, limit=3))
+        if source_id is None:
+            # The store treats a query with no lexical tokens as a listing.
+            # Recall must not silently disclose unrelated recent notes.
+            normalized = unicodedata.normalize("NFKC", question).casefold()
+            if not re.search(r"[A-Za-z0-9_\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]", normalized):
+                return None, 0
+            notes = self.store.search(MemoryQuery(self.scope, question, limit=3))
+        else:
+            memory_id = deterministic_memory_id(self.scope, source_id)
+            note = self.store.get(memory_id, self.scope)
+            notes = [] if note is None else [note]
         selected: list[str] = []
         for note in notes:
             if len(note.content.encode("utf-8")) <= 768:
                 selected.append(note.content)
+        if not selected:
+            return None, 0
         # A fresh coordinator shares the already loaded backend, not a second model.
         # No recalled prompt or response is added to ordinary conversation history.
         one_turn = Intelligence(
@@ -73,9 +97,9 @@ class MemoryConversation:
                     one_turn.generation.max_tokens,
                 )
             except ContextBudgetError:
-                if not selected:
-                    raise
                 selected.pop()
+                if not selected:
+                    return None, 0
                 continue
             return one_turn.chat(payload), len(selected)
 
@@ -104,7 +128,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     label = "LOCAL GGUF" if args.config else "ECHO MOCK (not model inference)"
     print(f"ARK Phase 4 integration | {label}")
-    print("/remember ID TEXT | /recall QUESTION | /reset | /exit")
+    print("/remember ID TEXT | /recall QUESTION | /recall-id ID QUESTION | /reset | /exit")
     print("Only /remember writes notes; /recall shares selected notes with the local model.")
     print("Ordinary chat does not search notes. Recall turns are isolated.")
     while True:
@@ -121,9 +145,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                     raise ValueError("expected ID and note")
                 record = session.remember(parts[1], parts[2])
                 print(f"Saved {record.memory_id} (revision {record.revision})")
-            elif text.startswith("/recall "):
-                response, count = session.recall(text[len("/recall "):])
-                print(f"ARK [{count} saved notes]> {response.text}")
+            elif text.startswith(("/recall ", "/recall-id ")):
+                if text.startswith("/recall-id "):
+                    parts = text.split(maxsplit=2)
+                    if len(parts) != 3:
+                        raise ValueError("expected ID and question")
+                    response, count = session.recall(parts[2], source_id=parts[1])
+                else:
+                    response, count = session.recall(text[len("/recall "):])
+                if response is None:
+                    print("No matching notes fit the recall budget; model not called.")
+                else:
+                    print(f"ARK [{count} saved notes]> {response.text}")
             elif text.startswith("/"):
                 print("Unknown or incomplete command.")
             elif text:
