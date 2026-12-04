@@ -1,0 +1,597 @@
+{
+  "suite_id": "sponge-specialist-dev-1",
+  "purpose": "public development cases; not a held-out evaluation",
+  "cases": [
+    {
+      "id": "math-01",
+      "domain": "math",
+      "topic": "arithmetic",
+      "mode": "concise",
+      "prompt": "Calculate 37 × 24 - 19. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "869"
+    },
+    {
+      "id": "math-02",
+      "domain": "math",
+      "topic": "fraction",
+      "mode": "concise",
+      "prompt": "Calculate 5/6 - 7/15. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "11/30"
+    },
+    {
+      "id": "math-03",
+      "domain": "math",
+      "topic": "fraction",
+      "mode": "concise",
+      "prompt": "3/8 divided by 9/10. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "5/12"
+    },
+    {
+      "id": "math-04",
+      "domain": "math",
+      "topic": "algebra",
+      "mode": "concise",
+      "prompt": "Solve 7x - 12 = 3x + 20 for x. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "8"
+    },
+    {
+      "id": "math-05",
+      "domain": "math",
+      "topic": "algebra",
+      "mode": "concise",
+      "prompt": "Solve x² - 7x + 12 = 0 for the larger root. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "4"
+    },
+    {
+      "id": "math-06",
+      "domain": "math",
+      "topic": "percent",
+      "mode": "concise",
+      "prompt": "A price of 2400 is reduced by 15%. Find the new price. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "2040"
+    },
+    {
+      "id": "math-07",
+      "domain": "math",
+      "topic": "sequence",
+      "mode": "concise",
+      "prompt": "Find the sum of the integers from 1 to 32 inclusive. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "528"
+    },
+    {
+      "id": "math-08",
+      "domain": "math",
+      "topic": "modular",
+      "mode": "concise",
+      "prompt": "Find the nonnegative remainder when 347 is divided by 13. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "9"
+    },
+    {
+      "id": "math-09",
+      "domain": "math",
+      "topic": "geometry",
+      "mode": "concise",
+      "prompt": "Find the area of a triangle with base 18 and height 7. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "63"
+    },
+    {
+      "id": "math-10",
+      "domain": "math",
+      "topic": "calculus",
+      "mode": "concise",
+      "prompt": "For f(x)=3x³-2x²+5, find f'(2). Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "28"
+    },
+    {
+      "id": "math-11",
+      "domain": "math",
+      "topic": "linear-algebra",
+      "mode": "concise",
+      "prompt": "Find the determinant of the matrix [[3, -2], [5, 4]]. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "22"
+    },
+    {
+      "id": "math-12",
+      "domain": "math",
+      "topic": "probability",
+      "mode": "concise",
+      "prompt": "Two fair six-sided dice are rolled. Find the probability their sum is 9. Return only an integer, decimal or fraction.",
+      "scorer": "number",
+      "expected": "1/9"
+    },
+    {
+      "id": "python-01",
+      "domain": "coding",
+      "topic": "arithmetic",
+      "mode": "coding",
+      "prompt": "Write Python function sum_squares(a, b) to return the sum of the squares of a and b. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "sum_squares",
+      "parameters": [
+        "a",
+        "b"
+      ],
+      "tests": [
+        {
+          "args": [
+            2,
+            3
+          ],
+          "expected": 13
+        },
+        {
+          "args": [
+            -5,
+            4
+          ],
+          "expected": 41
+        },
+        {
+          "args": [
+            0,
+            0
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "python-02",
+      "domain": "coding",
+      "topic": "conditional",
+      "mode": "coding",
+      "prompt": "Write Python function absolute(n) to return the absolute value of n without calling abs. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "absolute",
+      "parameters": [
+        "n"
+      ],
+      "tests": [
+        {
+          "args": [
+            -7
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            5
+          ],
+          "expected": 5
+        }
+      ]
+    },
+    {
+      "id": "python-03",
+      "domain": "coding",
+      "topic": "conditional",
+      "mode": "coding",
+      "prompt": "Write Python function clamp(n, lo, hi) to clamp n to the inclusive interval lo through hi; assume lo <= hi. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "clamp",
+      "parameters": [
+        "n",
+        "lo",
+        "hi"
+      ],
+      "tests": [
+        {
+          "args": [
+            8,
+            0,
+            5
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            -3,
+            0,
+            5
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            3,
+            0,
+            5
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            4,
+            4,
+            4
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "python-04",
+      "domain": "coding",
+      "topic": "arithmetic",
+      "mode": "coding",
+      "prompt": "Write Python function ceil_div(a, b) to return the smallest integer >= a/b, where b is positive. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "ceil_div",
+      "parameters": [
+        "a",
+        "b"
+      ],
+      "tests": [
+        {
+          "args": [
+            7,
+            3
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            6,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            -7,
+            3
+          ],
+          "expected": -2
+        },
+        {
+          "args": [
+            0,
+            4
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "python-05",
+      "domain": "coding",
+      "topic": "predicate",
+      "mode": "coding",
+      "prompt": "Write Python function multiple_of_six(n) to return a boolean indicating whether n is divisible by 6. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "multiple_of_six",
+      "parameters": [
+        "n"
+      ],
+      "tests": [
+        {
+          "args": [
+            0
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            -12
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            9
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            18
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "python-06",
+      "domain": "coding",
+      "topic": "digits",
+      "mode": "coding",
+      "prompt": "Write Python function tens_digit(n) to return the tens digit of a nonnegative integer n. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "tens_digit",
+      "parameters": [
+        "n"
+      ],
+      "tests": [
+        {
+          "args": [
+            7
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            123
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            9870
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "python-07",
+      "domain": "coding",
+      "topic": "conditional",
+      "mode": "coding",
+      "prompt": "Write Python function sign(n) to return -1 for a negative n, 0 for zero, and 1 for a positive n. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "sign",
+      "parameters": [
+        "n"
+      ],
+      "tests": [
+        {
+          "args": [
+            -4
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            99
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "python-08",
+      "domain": "coding",
+      "topic": "conditional",
+      "mode": "coding",
+      "prompt": "Write Python function distance(a, b) to return the absolute difference between integers a and b. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "distance",
+      "parameters": [
+        "a",
+        "b"
+      ],
+      "tests": [
+        {
+          "args": [
+            4,
+            -6
+          ],
+          "expected": 10
+        },
+        {
+          "args": [
+            -5,
+            8
+          ],
+          "expected": 13
+        },
+        {
+          "args": [
+            7,
+            7
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "python-09",
+      "domain": "coding",
+      "topic": "arithmetic",
+      "mode": "coding",
+      "prompt": "Write Python function triangle_number(n) to return 1+2+...+n for a nonnegative n, with 0 when n is 0. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "triangle_number",
+      "parameters": [
+        "n"
+      ],
+      "tests": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            4
+          ],
+          "expected": 10
+        },
+        {
+          "args": [
+            30
+          ],
+          "expected": 465
+        }
+      ]
+    },
+    {
+      "id": "python-10",
+      "domain": "coding",
+      "topic": "predicate",
+      "mode": "coding",
+      "prompt": "Write Python function inside(x, lo, hi) to return a boolean whether lo <= x <= hi; assume lo <= hi. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "inside",
+      "parameters": [
+        "x",
+        "lo",
+        "hi"
+      ],
+      "tests": [
+        {
+          "args": [
+            4,
+            4,
+            7
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            7,
+            4,
+            7
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            3,
+            4,
+            7
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            8,
+            4,
+            7
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "python-11",
+      "domain": "coding",
+      "topic": "conditional",
+      "mode": "coding",
+      "prompt": "Write Python function median_three(a, b, c) to return the middle value of three integers, including ties. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "median_three",
+      "parameters": [
+        "a",
+        "b",
+        "c"
+      ],
+      "tests": [
+        {
+          "args": [
+            3,
+            1,
+            2
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            1,
+            3,
+            2
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            4,
+            4,
+            -1
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            -3,
+            -1,
+            -2
+          ],
+          "expected": -2
+        },
+        {
+          "args": [
+            1,
+            2,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            3,
+            2,
+            1
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "python-12",
+      "domain": "coding",
+      "topic": "arithmetic",
+      "mode": "coding",
+      "prompt": "Write Python function weighted_score(a, b) to return the floor of (3*a+2*b)/5. Output only one function with a single return expression; no calls, imports or loops. Conditional expressions allowed.",
+      "scorer": "code",
+      "entry": "weighted_score",
+      "parameters": [
+        "a",
+        "b"
+      ],
+      "tests": [
+        {
+          "args": [
+            10,
+            20
+          ],
+          "expected": 14
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            -3,
+            1
+          ],
+          "expected": -2
+        }
+      ]
+    }
+  ]
+}
